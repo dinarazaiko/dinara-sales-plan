@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>План продаж — распределение</title>
+  <link rel="stylesheet" href="styles.css" />
+  <style>
+    .filter-totals{display:flex;gap:10px;margin:0 0 17px}.filter-total{flex:1;min-width:140px;padding:10px 13px;background:#f8faff;border:1px solid #e2e9f8;border-radius:9px}.filter-total span{display:block;color:#72809a;font-size:11px;font-weight:700}.filter-total strong{display:block;margin-top:3px;font-size:18px}.workdays{display:flex;align-items:center;gap:10px;margin:0 0 14px;color:#72809a;font-size:12px;font-weight:700}.workdays input{width:86px}.settings-dialog{width:min(620px,calc(100% - 28px));border:0;border-radius:16px;padding:26px;box-shadow:0 24px 80px #17233b55}.settings-dialog::backdrop{background:#17233b88}.modal-head,.modal-actions{display:flex;align-items:center;justify-content:space-between}.settings-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin:18px 0}.settings-grid label{display:grid;gap:6px;color:#72809a;font-size:12px;font-weight:700}.modal-actions{gap:10px;justify-content:flex-end}@media(max-width:760px){.filter-totals{flex-direction:column}.settings-grid{grid-template-columns:1fr}}
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <header class="hero">
+      <div><p class="eyebrow">ПЛАНИРОВАНИЕ ПРОДАЖ</p><h1>План на месяц</h1><p>Автоматическое распределение нормативов с учётом доступности команды.</p></div>
+      <div class="month-wrap"><label for="month">Расчётный месяц</label><input id="month" type="month" /></div>
+    </header>
+
+    <section class="card rules">
+      <div><h2>Как считается план</h2><p>Личный план = норматив × доступность × коэффициент новичка. Полный отпуск или больничный обнуляет план, полмесяца — уменьшает его наполовину.</p></div>
+      <div class="legend"><span><i class="dot blue"></i> ШПД</span><span><i class="dot violet"></i> FMS</span><span><i class="dot coral"></i> IP TV</span></div>
+    </section>
+
+    <section class="card staff-card">
+      <div class="section-head"><div><p class="eyebrow">КОМАНДА</p><h2>Сотрудники</h2></div><div class="actions"><button class="secondary" id="open-settings">Нормативы и ₸</button><button class="secondary" id="load-demo">Загрузить пример</button><button class="primary" id="add-row">+ Добавить сотрудника</button></div></div>
+      <div class="filters" aria-label="Фильтры"><label>Регион<select id="filter-region"><option value="">Все регионы</option></select></label><label>Подразделение / канал<select id="filter-channel"><option value="">Все подразделения</option></select></label><label>Объёмный показатель<select id="filter-metric"><option value="">Все показатели</option><option value="ШПД">ШПД</option><option value="FMS">FMS</option><option value="IP TV">IP TV</option></select></label><button class="clear-filter" id="clear-filter">Сбросить</button></div>
+      <div class="filter-totals" id="filter-totals" aria-live="polite"></div>
+      <div class="workdays"><label for="working-days">Рабочих дней в месяце</label><input id="working-days" type="number" min="1" value="22" /></div>
+      <div class="table-wrap"><table id="staff-table"><thead><tr><th>Сотрудник</th><th>Регион</th><th>Канал продаж</th><th>Дней отпуска</th><th>Дней больничного</th><th>Статус</th><th></th></tr></thead><tbody></tbody></table></div>
+      <p class="hint">План в тенге распределяется по оставшимся рабочим дням. Если дни отпуска и больничного пересекаются, укажите их без двойного учёта.</p>
+    </section>
+
+    <section class="summary-grid" id="kpis"></section>
+
+    <section class="card">
+      <div class="section-head"><div><p class="eyebrow">РЕЗУЛЬТАТ</p><h2>План по подразделениям</h2></div><button class="secondary" id="export">Скачать CSV</button></div>
+      <div class="table-wrap"><table id="unit-table"><thead><tr><th>Регион</th><th>Канал</th><th>Сотрудников</th><th>Доступная нагрузка</th><th>ШПД</th><th>FMS</th><th>IP TV</th><th>Всего</th><th>План, ₸</th></tr></thead><tbody></tbody></table></div>
+    </section>
+
+    <section class="card">
+      <div class="section-head"><div><p class="eyebrow">ДЕТАЛИЗАЦИЯ</p><h2>Личный план сотрудников</h2></div></div>
+      <div class="table-wrap"><table id="person-table"><thead><tr><th>Сотрудник</th><th>Регион</th><th>Канал</th><th>Нагрузка</th><th>ШПД</th><th>FMS</th><th>IP TV</th><th>Всего</th><th>План, ₸</th></tr></thead><tbody></tbody></table></div>
+    </section>
+  </main>
+  <dialog id="settings-dialog" class="settings-dialog"><form id="settings-form" method="dialog"><div class="modal-head"><div><p class="eyebrow">НАСТРОЙКИ</p><h2>Нормативы и денежный план</h2></div><button class="delete" type="button" id="close-settings">×</button></div><p class="hint">Значения сохраняются для выбранного региона и подразделения и сразу участвуют в распределении.</p><div class="settings-grid"><label>Регион<select id="setting-region"></select></label><label>Подразделение / канал<select id="setting-channel"></select></label><label>Норматив ШПД<input id="setting-shpd" type="number" min="0" step="1" /></label><label>Норматив FMS<input id="setting-fms" type="number" min="0" step="1" /></label><label>Норматив IP TV<input id="setting-iptv" type="number" min="0" step="1" /></label><label>План в тенге<input id="setting-money" type="number" min="0" step="1000" /></label></div><div class="modal-actions"><button type="button" class="secondary" id="reset-settings">Вернуть исходные</button><button class="primary" value="save">Сохранить и распределить</button></div></form></dialog>
+  <template id="row-template"><tr><td><input class="name" placeholder="Например, Айдана" /></td><td><select class="region"></select></td><td><select class="channel"></select></td><td><input class="vacation-days" type="number" min="0" value="0" /></td><td><input class="sick-days" type="number" min="0" value="0" /></td><td><select class="status"><option value="1">Обычный — 100%</option><option value="0.8">МОЛ — 80%</option><option value="0.5">Новичок: 1-й месяц — 50%</option><option value="0.8">Новичок: 2-й месяц — 80%</option></select></td><td><button class="delete" title="Удалить">×</button></td></tr></template>
+  <script src="app.js"></script>
+</body>
+</html>
